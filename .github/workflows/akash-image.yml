@@ -39,3 +39,20 @@ jobs:
             ghcr.io/2006-sk/climate-recovery-assistant:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      # Akash providers pull anonymously — package must be public.
+      - name: Make GHCR package public
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api \
+            --method PUT \
+            -H "Accept: application/vnd.github+json" \
+            "/user/packages/container/climate-recovery-assistant/visibility" \
+            -f visibility=public \
+          || gh api \
+            --method PATCH \
+            -H "Accept: application/vnd.github+json" \
+            "/user/packages/container/climate-recovery-assistant" \
+            -f visibility=public \
+          || echo "Could not flip visibility via API — set Public in the package UI."
