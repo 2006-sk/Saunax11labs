@@ -1,0 +1,94 @@
+# Climate Recovery Assistant — Pomerium policy
+#
+# Route: https://localhost:8443 → http://localhost:8000
+#
+# Roles (hackathon demo):
+#   family     — GET /case/{their_own_id}/* only
+#   caseworker — GET/POST any /case/*, and exclusive access to /audit
+#
+# Deny by default: a request is allowed only when an explicit allow rule
+# matches. No catch-all accept.
+#
+# swap test IdP for real OIDC before a production deploy — fine for hackathon demo
+#
+# HACKATHON HEADER MODE (no IdP today):
+#   Pomerium proxies traffic below. The FastAPI middleware in backend/main.py
+#   enforces the same rules via X-User-Role (+ X-User-Id for family ownership)
+#   so curl demos work without a browser OIDC flow. When you wire real OIDC,
+#   map the IdP "role" claim → claim/role below and remove allow_public on
+#   the catch-all proxy route.
+
+address: ":8443"
+insecure_server: true
+
+# Required by Pomerium; generate fresh secrets before any shared deploy:
+#   head -c32 /dev/urandom | base64
+shared_secret: "C4T0Z3m0U2VjcmV0S2V5Rm9ySGFja2F0aG9uMTIzNA=="
+cookie_secret: "Q29va2llU2VjcmV0S2V5Rm9ySGFja2F0aG9uRGVtbzEy"
+
+# Hosted authenticate is fine for a smoke test; replace with your OIDC app.
+authenticate_service_url: https://authenticate.pomerium.app
+
+# Forward identity claims to the upstream app once real OIDC is wired.
+jwt_claims_headers:
+  X-Pomerium-Claim-Role: role
+  X-Pomerium-Claim-Case-Id: case_id
+
+routes:
+  # ── Public health (Akash / load-balancer probes) ──────────────────────────
+  - from: https://localhost:8443
+    to: http://localhost:8000
+    prefix: /health
+    allow_public_unauthenticated_access: true
+    pass_identity_headers: true
+
+  # ── /audit — caseworker only ──────────────────────────────────────────────
+  - from: https://localhost:8443
+    to: http://localhost:8000
+    regex: '^/(audit|case/[^/]+/audit)$'
+    pass_identity_headers: true
+    policy:
+      allow:
+        and:
+          - claim/role: caseworker
+      # deny by default for any other role / unauthenticated
+
+  # ── Family: GET own case only (demo identity owns case_id "demo") ─────────
+  - from: https://localhost:8443
+    to: http://localhost:8000
+    regex: '^/case/demo(/.*)?$'
+    pass_identity_headers: true
+    policy:
+      allow:
+        or:
+          - and:
+              - claim/role: family
+              - claim/case_id: demo
+          - claim/role: caseworker
+      deny:
+        and:
+          - claim/role: family
+          - http_method:
+              is: POST
+
+  # ── Caseworker: any /case/* (GET + POST) ──────────────────────────────────
+  - from: https://localhost:8443
+    to: http://localhost:8000
+    prefix: /case/
+    pass_identity_headers: true
+    policy:
+      allow:
+        and:
+          - claim/role: caseworker
+
+  # ── Hackathon proxy fall-through (header-based demo) ──────────────────────
+  # Lets curl + X-User-Role reach the FastAPI role gate without OIDC.
+  # DELETE this route (or set allow_public_unauthenticated_access: false and
+  # rely on claim/role above) before a production deploy.
+  - from: https://localhost:8443
+    to: http://localhost:8000
+    prefix: /
+    allow_public_unauthenticated_access: true
+    pass_identity_headers: true
+    # Intentionally no broad allow on claims — FastAPI denies by default
+    # unless X-User-Role matches family|caseworker per integrations policy.

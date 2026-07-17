@@ -1,0 +1,13 @@
+backend/.env
+backend/.venv/
+backend/venv/
+backend/cases.db
+backend/audit.log
+backend/uploads/
+backend/__pycache__/
+venv/
+.venv/
+pomerium/.env
+.DS_Store
+pomerium/.policy_id
+pomerium/.routes_policies_state.json

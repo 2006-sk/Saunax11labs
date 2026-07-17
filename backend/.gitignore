@@ -1,0 +1,11 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+cases.db
+audit.log
+uploads/
+*.egg-info/
+.pytest_cache/

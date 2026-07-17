@@ -1,0 +1,50 @@
+---
+version: "2.0"
+
+services:
+  climate-recovery-assistant:
+    image: climate-recovery-assistant:latest
+    expose:
+      - port: 8000
+        as: 80
+        to:
+          - global: true
+    env:
+      - ANTHROPIC_API_KEY
+      - OFFLINE_MODE=0
+      - DB_PATH=/app/data/cases.db
+      - UPLOAD_DIR=/app/uploads
+    params:
+      storage:
+        data:
+          mount: /app/data
+          size: 1Gi
+        uploads:
+          mount: /app/uploads
+          size: 1Gi
+
+profiles:
+  compute:
+    climate-recovery-assistant:
+      resources:
+        cpu:
+          units: 0.5
+        memory:
+          size: 512Mi
+        storage:
+          - name: data
+            size: 1Gi
+          - name: uploads
+            size: 1Gi
+  placement:
+    dcloud:
+      pricing:
+        climate-recovery-assistant:
+          denom: uakt
+          amount: 1000
+
+deployment:
+  climate-recovery-assistant:
+    dcloud:
+      profile: climate-recovery-assistant
+      count: 1

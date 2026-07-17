@@ -1,0 +1,45 @@
+---
+# Climate Recovery Assistant — Akash SDL
+# Single service: FastAPI stub on port 8000 (global).
+# Replace image: with your pushed registry tag before submitting.
+
+version: "2.0"
+
+services:
+  climate-recovery-assistant:
+    # Build + push first (see README). Example:
+    #   docker.io/<your-user>/climate-recovery-assistant:latest
+    image: docker.io/YOUR_DOCKERHUB_USER/climate-recovery-assistant:latest
+    expose:
+      - port: 8000
+        as: 8000
+        to:
+          - global: true
+    env:
+      - OFFLINE_MODE=1
+
+profiles:
+  compute:
+    climate-recovery-assistant:
+      resources:
+        cpu:
+          units: 0.5
+        memory:
+          size: 512Mi
+        storage:
+          size: 1Gi
+  placement:
+    dcloud:
+      pricing:
+        climate-recovery-assistant:
+          # PLACEHOLDER — set a real bid price once your wallet escrow is funded.
+          # Amount is in uakt (1 AKT = 1_000_000 uakt). Start ~1000–5000 and
+          # raise if providers ignore the deployment.
+          denom: uakt
+          amount: 1000
+
+deployment:
+  climate-recovery-assistant:
+    dcloud:
+      profile: climate-recovery-assistant
+      count: 1

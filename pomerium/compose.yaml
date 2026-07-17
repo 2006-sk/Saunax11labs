@@ -1,0 +1,41 @@
+# Pomerium Zero — from console.pomerium.app (cluster bright-mustang-5516)
+#
+# Token lives in pomerium/.env (gitignored):
+#   POMERIUM_ZERO_TOKEN=...
+#
+# Start (Docker Desktop required):
+#   cd pomerium && docker compose --env-file .env up -d
+#
+# Point a Zero console route at your FastAPI upstream, e.g.:
+#   http://host.docker.internal:8000
+
+services:
+  pomerium:
+    image: pomerium/pomerium:v0.32.8
+    ports:
+      - 443:443
+    restart: always
+    environment:
+      POMERIUM_ZERO_TOKEN: ${POMERIUM_ZERO_TOKEN}
+      XDG_CACHE_HOME: /var/cache
+    volumes:
+      - pomerium-cache:/var/cache
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      main:
+        aliases:
+          - verify.bright-mustang-5516.pomerium.app
+
+  verify:
+    image: pomerium/verify:latest
+    networks:
+      main:
+        aliases:
+          - verify
+
+networks:
+  main: {}
+
+volumes:
+  pomerium-cache:
