@@ -1,51 +1,47 @@
 # Fill this into Akash Console → "Configure your deployment"
 
-Use either **Upload SDL** (`akash/deploy.yaml`) or fill the form fields below.
+**Docker image (ready):** `ghcr.io/2006-sk/climate-recovery-assistant:latest`
 
-## Console form values
+> **One-time:** make the package public so Akash can pull it  
+> https://github.com/2006-sk/Saunax11labs/pkgs/container/climate-recovery-assistant  
+> → **Package settings** → **Change visibility** → **Public**
 
-| Field | Value |
-|-------|--------|
+Or skip the form and upload [`deploy.yaml`](./deploy.yaml) as the SDL.
+
+---
+
+## Console form — copy/paste these
+
+| Field | Paste this |
+|-------|------------|
 | **Name your deployment** | `climate-recovery-assistant` |
 | **Runtime / Docker image** | `ghcr.io/2006-sk/climate-recovery-assistant:latest` |
-| **Expose Ports** | Container `8000` → expose as `80` (global / public) |
-| **CPU** | `1` vCPU (matches Console default) |
-| **Memory** | `2` GiB |
-| **Storage** | `10` GiB |
-| **Confidential / RAM / Persistent storage** | leave **off** for the demo |
+| **Expose Ports** | Port **`8000`** → as **`80`**, global/public on |
+| **CPU** | `1` (leave Console default) |
+| **Memory** | `2 GiB` |
+| **Storage** | `10 GiB` |
+| **Confidential / RAM / Persistent** | all **off** |
 
-### Environment Variables (click Environment Variables → add)
+### Environment Variables (click → add 3 rows)
 
-| Key | Value |
-|-----|--------|
-| `OFFLINE_MODE` | `1` |
-| `DB_PATH` | `/app/cases.db` |
-| `UPLOAD_DIR` | `/app/uploads` |
+```
+OFFLINE_MODE=1
+DB_PATH=/app/cases.db
+UPLOAD_DIR=/app/uploads
+```
 
-Optional later (do **not** paste into a public SDL file — set only in Console secrets):
+Do **not** put API keys in a public SDL. If you want live LLM later, add
+`ANTHROPIC_API_KEY` only in the Console env UI and set `OFFLINE_MODE=0`.
 
-| Key | Value |
-|-----|--------|
-| `ANTHROPIC_API_KEY` | your key from `backend/.env` |
-| `OFFLINE_MODE` | `0` (if you set the API key) |
+---
 
-## After "Request quotes"
+## Then
 
-1. Accept a bid from a provider with a good success rate.
-2. Open the lease → copy the public URL (port 80).
-3. Test:
+1. Click **Request quotes**
+2. Accept a bid
+3. Curl the provider URL:
 
 ```bash
 curl -s "http://<PROVIDER_HOST>/health"
 # → {"status":"ok","case_id":"demo"}
 ```
-
-## Image build
-
-Docker is not installed on this Mac, so the image is built by GitHub Actions and
-pushed to GHCR when you push the `backend` branch:
-
-- Workflow: `.github/workflows/akash-image.yml`
-- Image: `ghcr.io/2006-sk/climate-recovery-assistant:latest`
-
-The package must be **public** so Akash providers can pull it (see README step).
