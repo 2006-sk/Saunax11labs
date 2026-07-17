@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/api/recoveryapi.ts","./src/hooks/useauditpolling.ts","./src/hooks/usecasepolling.ts","./src/pages/dashboardpage.tsx","./src/pages/intakepage.tsx","./src/types/recovery.ts"],"version":"5.8.3"}

@@ -1,0 +1,12 @@
+export type TaskStatus='done'|'in_progress'|'blocked'|'not_started'
+export type TaskPriority='high'|'medium'|'low'
+export interface RecoveryTask{id:string;title:string;description?:string;status:TaskStatus;priority?:TaskPriority;deadline?:string|null;category?:string;reason?:string}
+export interface ExtractedDocumentFields{[key:string]:string|number|boolean|null}
+export interface RecoveryDocument{id:string;file_name:string;document_type:string;processing_status?:string;uploaded_at?:string;extracted?:ExtractedDocumentFields}
+export interface FundingGap{contractor_quote:number;insurance_approved:number;fema_approved:number;state_aid_approved:number;other_aid_approved?:number;remaining_gap:number}
+export interface RecoveryRoadmap{progress_pct:number;current_stage:'disaster_occurred'|'insurance_submitted'|'aid_approved'|'temporary_housing'|'repairs_completed'|'recovery_complete';tasks:RecoveryTask[]}
+export interface RecoveryCase{case_id:string;family_name:string;disaster_type:string;created_at?:string;roadmap:RecoveryRoadmap;funding_gap:FundingGap;documents:RecoveryDocument[]}
+export type AuditActor='agent'|'caseworker'|'family'|'system'
+export interface AuditEntry{id:string;timestamp:string;actor:AuditActor;action:string;resource?:string;status?:'success'|'warning'|'error'|'info';details?:string}
+export interface AuditResponse{case_id:string;entries:AuditEntry[]}
+export type DemoEvent='inspector_call'|'denial_letter'|'fema_grant_match'|'payment_received'

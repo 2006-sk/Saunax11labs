@@ -336,14 +336,32 @@ def step_case(case_id: str, body: Optional[StepRequest] = None) -> dict:
 
 @app.get("/case/{case_id}/audit")
 def get_audit(case_id: str) -> list[dict]:
-    # /case/demo/audit is handled by get_demo_audit (file-backed audit.log).
-    # Other case IDs still return the per-case DB trail for the live demo UI.
+    """Return combined audit trail (case DB + file log lines mentioning this case)."""
     if case_id == "demo":
         return read_audit_log()
     try:
-        return db.get_audit_log(case_id)
+        case_entries = list(db.get_audit_log(case_id))
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    file_entries = [
+        e
+        for e in read_audit_log()
+        if case_id in str(e.get("resource", ""))
+        or case_id in str(e.get("action", ""))
+    ]
+    # Prefer case-embedded agent events, then request log; de-dupe by timestamp+action+resource
+    merged = case_entries + file_entries
+    seen: set[tuple] = set()
+    out: list[dict] = []
+    for e in merged:
+        key = (e.get("timestamp"), e.get("actor"), e.get("action"), e.get("resource"))
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(e)
+    out.sort(key=lambda x: str(x.get("timestamp", "")))
+    return out
 
 
 def _guess_doc_type(filename: str) -> str:

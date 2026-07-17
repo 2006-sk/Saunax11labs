@@ -1,42 +1,41 @@
 ---
 # Climate Recovery Assistant — Akash SDL
-# Single service: FastAPI stub on port 8000 (global).
-# Replace image: with your pushed registry tag before submitting.
+# Image is built by .github/workflows/akash-image.yml → GHCR (public).
+# Console form defaults (~1 CPU / 2Gi / 10Gi) match this file.
 
 version: "2.0"
 
 services:
   climate-recovery-assistant:
-    # Build + push first (see README). Example:
-    #   docker.io/<your-user>/climate-recovery-assistant:latest
-    image: docker.io/YOUR_DOCKERHUB_USER/climate-recovery-assistant:latest
+    image: ghcr.io/2006-sk/climate-recovery-assistant:latest
     expose:
       - port: 8000
-        as: 8000
+        as: 80
         to:
           - global: true
     env:
+      # Demo-safe defaults. Add ANTHROPIC_API_KEY in Console if you want live LLM.
       - OFFLINE_MODE=1
+      - DB_PATH=/app/cases.db
+      - UPLOAD_DIR=/app/uploads
 
 profiles:
   compute:
     climate-recovery-assistant:
       resources:
         cpu:
-          units: 0.5
+          units: 1.0
         memory:
-          size: 512Mi
+          size: 2Gi
         storage:
-          size: 1Gi
+          size: 10Gi
   placement:
     dcloud:
       pricing:
         climate-recovery-assistant:
-          # PLACEHOLDER — set a real bid price once your wallet escrow is funded.
-          # Amount is in uakt (1 AKT = 1_000_000 uakt). Start ~1000–5000 and
-          # raise if providers ignore the deployment.
+          # PLACEHOLDER — raise if you get zero bids once escrow is funded.
           denom: uakt
-          amount: 1000
+          amount: 10000
 
 deployment:
   climate-recovery-assistant:
